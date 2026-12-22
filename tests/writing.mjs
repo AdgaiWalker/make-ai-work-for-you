@@ -49,7 +49,7 @@ try {
   await page.waitForSelector('article h1');
   const query = page.getByRole('combobox');
   await page.keyboard.press('Control+k');
-  await query.fill('知识库');
+  await query.fill('核对');
   await page.waitForSelector('[role=option] mark');
   await page.keyboard.press('Escape');
 

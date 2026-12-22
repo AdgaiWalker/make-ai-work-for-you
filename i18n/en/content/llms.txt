@@ -1,17 +1,27 @@
-# DIYBOT Handbook
+# Goodloop · Dual-Readable Field Guide for Humans and AI
 
-> Let your bot take care of the routine work so you can explore. Pick something you want to understand, try or build. Give DeepSeek Bot one small part of it.
+> Leave the routine to AI. Imagine the rest. Goodloop (formerly DIYBOT Handbook) is tool-agnostic and requires zero login: you set the goal and verification rubric, any web-enabled AI reads this index on demand to run the routine steps, and irreversible calls touching credentials, money, or external messages pause for human approval. Checklists and progress stay local in your browser so tool churn never resets your work.
 
-- [How to use this handbook](./start/handbook)
-- [Resources](./start/information)
-- [Tools](./start/tools)
-- [Updates](./start/log)
+## Start Here (Zero Install)
 
-## Prompts
+- [How to use this handbook](./start/handbook): Connect this index to any AI chat in 30 seconds — pull only relevant records, run one small concrete step, and verify 2 primary-source facts.
 
-- [First assignment](./tasks/first-assignment.md)
-- [Blank assignment template](./tasks/compare-sources.md)
-- [Review checklist](./tasks/review-checklist.md)
-- [v0.4.7 default team agent preset](./knowledge/ds-bot-v0-4-7-team-preset.md)
-- [Handoff from execution to review](./tasks/review-handoff.md)
-- [DS Bot · Release notes](https://github.com/Fei-Craft/DS-Bot/releases/latest)
+## Task Templates & Verification Prompts
+
+- [First assignment](./tasks/first-assignment.md): A worked comparison exercise with hard constraints and three primary sources (choosing a local Markdown editor without moving folders).
+- [Blank assignment template](./tasks/compare-sources.md): Fill in your own decision, constraints, and numbered sources so AI structures the comparison and flags evidence gaps.
+- [Review checklist](./tasks/review-checklist.md): Verify key claims, primary sources, and remaining unknowns item by item before deciding the next move.
+- [Handoff from execution to review](./tasks/review-handoff.md): Hand an execution draft and its sources to a separate review pass to audit claims before acting.
+
+## Site Sections & Updates
+
+- [Updates](./start/log): Chronological log of newly written and stream-contributed (`stream-river/v1`, including Stream #0 [iwalk.pro](https://www.iwalk.pro)) notes.
+- [Resources](./start/information): Preparation notes on accounts, model limits, and runtime environments.
+- [Tools](./start/tools): Quick pointers to assignment templates, verification checklists, and setup checks.
+
+## Optional Client Case Study (Not Required to Use Goodloop)
+
+Goodloop works in any AI chat or agent without installing a dedicated desktop app. The links below are archived strictly as an evidence-backed case study of configuration readback in one specific client:
+
+- [DS Bot v0.4.7 default team agent preset case](./knowledge/ds-bot-v0-4-7-team-preset.md): Upstream harness and macOS desktop readback records verifying preset inheritance, explicit overrides, and fallbacks in `v0.4.7`.
+- [Fei-Craft/DS-Bot releases (optional external client)](https://github.com/Fei-Craft/DS-Bot/releases/latest): Third-party desktop client release archive referenced by the `v0.4.7` case study above; only needed if reproducing that specific client setup.

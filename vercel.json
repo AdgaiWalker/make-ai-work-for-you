@@ -6,6 +6,10 @@
   "outputDirectory": "build",
   "cleanUrls": true,
   "trailingSlash": false,
+  "redirects": [
+    { "source": "/words", "destination": "https://usd.goodloop.si/", "permanent": true },
+    { "source": "/words/:path*", "destination": "https://usd.goodloop.si/:path*", "permanent": true }
+  ],
   "headers": [
     {
       "source": "/(.*)",

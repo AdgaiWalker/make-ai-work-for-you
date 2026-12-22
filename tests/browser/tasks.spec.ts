@@ -78,8 +78,8 @@ test('文档与查询参数跨语言保持，搜索词只属于原语言', async
   await page.waitForSelector('html[data-has-hydrated=true]');
   const query = page.getByRole('combobox');
   await page.keyboard.press('Control+k');
-  await query.fill('知识库');
-  await expect(page.locator('[role=option] mark').first()).toHaveText('知识库');
+  await query.fill('核对');
+  await expect(page.locator('[role=option] mark').first()).toHaveText('核对');
   await query.dispatchEvent('compositionend');
   await page.keyboard.press('Enter');
   await expect(query).toBeVisible();
@@ -91,7 +91,7 @@ test('文档与查询参数跨语言保持，搜索词只属于原语言', async
     await page.waitForSelector(`html[lang="${lang}"][data-has-hydrated=true]`);
     expect(page.url()).toContain(docRoute + '?from=property');
     await page.keyboard.press('Control+k');
-    await expect(query).toHaveValue(lang === 'zh-CN' ? '知识库' : '');
+    await expect(query).toHaveValue(lang === 'zh-CN' ? '核对' : '');
     await page.keyboard.press('Escape');
     await page.locator(copyBtnSelector).click();
     await page.evaluate(() => window.copies[0].yes());

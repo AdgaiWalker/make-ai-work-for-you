@@ -1,28 +1,27 @@
-﻿# DIYBOT 工作手册
+# Goodloop · 人与 AI 共读的实战索引
 
-> 用 DeepSeek Bot 解决现实问题，从派单、验收到逐步组建 Bot 团队。
+> 繁琐交给 AI，想象留给你。Goodloop（原 DIYBOT 工作手册）不绑定任何单一软件或模型：人定目标与验收标准，任意能联网的 AI 按需读取本索引执行步骤，遇到信息安全、花钱与对外发言前停下交由人拍板；核对记录只存浏览器本地，换工具也不清零。
 
-## 手册说明
+## 从这里开始（零安装）
 
-- [这本手册怎么读](./start/handbook): 按入门、学徒、高手推进，并从一个可以核对的真实任务开始。
+- [这本手册怎么读](./start/handbook): 30 秒把本索引接入任意 AI 对话框——只挑相关记录、先试一小步，并回原始出处核对 2 个关键事实。
 
-## 安装
+## 通用派单与核对模板
 
-- [官方发布页](https://github.com/Fei-Craft/DS-Bot/releases/latest): 获取正式版本的桌面安装包。
+- [首课完整派单](./tasks/first-assignment.md): 拿“本地 Markdown 目录选型”真实案例试跑一次带硬条件与三份原始资料的比对任务。
+- [通用空白派单](./tasks/compare-sources.md): 填入你手头的具体决定、硬条件与编号资料，让 AI 按统一格式拆解并标出证据缺口。
+- [验收清单](./tasks/review-checklist.md): 交付后逐项核对关键事实、出处与未验证边界，再决定下一步。
+- [执行和复核的交接 Prompt](./tasks/review-handoff.md): 让第二个对话或复核角色对照原始出处重查交付物（含涉及客户端预设时的核对项）。
 
-## 第一课
+## 站点栏目与更新
 
-- [首课完整派单](./tasks/first-assignment.md): 用于试跑首课，包含硬条件和三份资料。
-- [通用空白派单](./tasks/compare-sources.md): 用户提供自己的决定与材料时使用。
-- [验收清单](./tasks/review-checklist.md): 逐项核对结果并决定下一步。
+- [日志](./start/log): 按时间查看每次新上传或从独立支流（`stream-river/v1`，如 0 号源流 [iwalk.pro](https://www.iwalk.pro)）收录的文章。
+- [数据（拟建设）](./start/information): 账号、模型评测与数据资源的规划大纲（当前为草稿，检索现成做法请优先查下方文章原文）。
+- [工具（拟建设）](./start/tools): 输入、看板、存储与人工确认工具的规划大纲（当前为草稿）。
 
-## 继续实践
+## 可选客户端与历史参考案例（非前置依赖）
 
-- [信息](./start/information): 查找账号、服务和运行条件。
-- [工具](./start/tools): 查找模板与工具。
-- [日志](./start/log): 按时间查看每次新上传与收录的文章更新。
+使用 Goodloop 无需下载任何特定桌面端。以下仅作为具体客户端环境下的配置读回与复核实证样本保留：
 
-## 团队默认 Agent 预设
-
-- [DS Bot v0.4.7 案例](./knowledge/ds-bot-v0-4-7-team-preset.md)
-- [执行和复核的交接 Prompt](./tasks/review-handoff.md)
+- [DS Bot v0.4.7 团队默认预设案例](./knowledge/ds-bot-v0-4-7-team-preset.md): 针对特定客户端版本（`v0.4.7`）验证新建继承、显式指定与回落行为的配置读回记录。
+- [Fei-Craft/DS-Bot 发布页（可选外部客户端）](https://github.com/Fei-Craft/DS-Bot/releases/latest): 上述历史案例所对应的第三方桌面客户端发布归档，仅供复现该案例时查阅。
