@@ -8,11 +8,17 @@
   "item.label.信息": {
     "message": "Resources"
   },
+  "item.label.信息流": {
+    "message": "Feed"
+  },
   "item.label.数据": {
     "message": "Data"
   },
   "item.label.工具": {
     "message": "Tools"
+  },
+  "item.label.工具箱": {
+    "message": "Toolkit"
   },
   "item.label.日志": {
     "message": "Updates"

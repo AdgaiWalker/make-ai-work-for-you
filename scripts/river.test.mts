@@ -152,7 +152,7 @@ test('static/_headers 与 vercel.json 为 /.well-known/river.json、llms.txt 与
   assert.equal(headerOf('/:locale/articles/:path*', 'Access-Control-Allow-Origin'), '*');
 });
 
-test('多语言流署名与 6 个非默认语言包的流界面译文完整且幂等', () => {
+test('中英双语流署名与英文语言包的流界面译文完整且幂等', () => {
   const expanded: GoodloopTree = structuredClone(goodloopTree);
   const tools = expanded.children.find(n => n.id === 'tools');
   assert(tools?.kind === 'section' && tools.pages);
@@ -164,12 +164,7 @@ test('多语言流署名与 6 个非默认语言包的流界面译文完整且�
 
   const expectedPrefixes: Record<string, string> = {
     'zh-Hans': '> 来源：',
-    'zh-Hant': '> 來源：',
     en: '> Source: ',
-    ja: '> 出典：',
-    ko: '> 출처: ',
-    es: '> Fuente: ',
-    'pt-BR': '> Fonte: ',
   };
   for (const [locale, prefix] of Object.entries(expectedPrefixes)) {
     const pubOut = attachStreamAttributionMarkdown('# Title\n\nBody.\n', pubOrigin, locale);
@@ -180,7 +175,7 @@ test('多语言流署名与 6 个非默认语言包的流界面译文完整且�
     assert.equal(attachStreamAttributionMarkdown(privOut, privOrigin, locale), privOut);
   }
 
-  for (const locale of ['zh-Hant', 'en', 'ja', 'ko', 'es', 'pt-BR']) {
+  for (const locale of ['en']) {
     const dict = JSON.parse(
       readFileSync(new URL(`../i18n/${locale}/code.json`, import.meta.url), 'utf8'),
     ) as Record<string, {message?: string}>;

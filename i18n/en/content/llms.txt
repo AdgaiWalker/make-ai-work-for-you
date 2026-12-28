@@ -5,6 +5,7 @@
 ## Start Here (Zero Install)
 
 - [How to use this handbook](./start/handbook): Connect this index to any AI chat in 30 seconds — pull only relevant records, run one small concrete step, and verify 2 primary-source facts.
+- [Why this handbook](./start/why-goodloop): Maps where compute, models, data, and learning belong across Goodloop—and what ownership stays with you.
 
 ## Task Templates & Verification Prompts
 
@@ -16,8 +17,8 @@
 ## Site Sections & Updates
 
 - [Updates](./start/log): Chronological log of newly written and stream-contributed (`stream-river/v1`, including Stream #0 [iwalk.pro](https://www.iwalk.pro)) notes.
-- [Resources](./start/information): Preparation notes on accounts, model limits, and runtime environments.
-- [Tools](./start/tools): Quick pointers to assignment templates, verification checklists, and setup checks.
+- [Feed: Flowing supply of compute, models, and data](./start/information): Isolated compute/account pools, tiered model routing, curated data signals, and the Feed → Toolkit loop.
+- [Toolkit: Settled assets across compute, models, data, and learning](./start/tools): Personal AI infrastructure tagged by factor (compute/models/data/learning), Active/Experimental status, and Sovereignty Rating.
 
 ## Optional Client Case Study (Not Required to Use Goodloop)
 

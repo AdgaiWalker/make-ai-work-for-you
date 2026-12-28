@@ -11,10 +11,10 @@ const dimensions = fc.record({
   height: fc.integer({min: 320, max: 1200}),
 });
 
-test('七语种顶栏、文章与落日标语不相撞，二维码及下载指向同一份文件', async ({page}) => {
+test('中英双语顶栏、文章与落日标语不相撞，二维码及下载指向同一份文件', async ({page}) => {
   await page.clock.setFixedTime(new Date(2026, 11, 13, 12));
   const original = readFileSync('static/img/diybot-wechat.png');
-  expect(languages).toHaveLength(7);
+  expect(languages).toHaveLength(2);
   for (const locale of languages) {
     const prefix = pathFor(locale);
     await page.goto(prefix + '/start/handbook');

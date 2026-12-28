@@ -42,10 +42,10 @@ test('花园成长只向前，满园后沿用最近的花，不丢最早一朵',
   assert.deepEqual(next, full);
 });
 
-test('七个语言版本的清单必须非空，条数相同，空白或重复项不能通过', () => {
+test('中英两个语言版本的清单必须非空，条数相同，空白或重复项不能通过', () => {
   const source = (locale: string) => readFileSync(new URL(
     `../${locale === 'zh-Hans' ? '' : 'i18n/' + locale + '/'}content/review-checklist.md`, import.meta.url), 'utf8');
-  assert.equal(languages.length, 7);
+  assert.equal(languages.length, 2);
   const expected = checklistItems(source(languages[0])).length;
   assert(expected > 0);
   for (const lang of languages) assert.equal(checklistItems(source(lang)).length, expected, lang);

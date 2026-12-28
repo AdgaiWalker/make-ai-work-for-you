@@ -65,13 +65,13 @@ test('搜索索引失败可重试，查询文字和关闭后的焦点不丢失',
   block = true;
   await trigger.click();
   const input = page.getByRole('combobox');
-  await input.fill('拟建设');
+  await input.fill('主权');
   await expect(page.getByText('重试', {exact: true})).toBeVisible();
   expect(failures).toBeGreaterThan(0);
   block = false;
   await page.getByText('重试', {exact: true}).click();
   await expect.poll(() => page.locator('[role=option]').count()).toBeGreaterThanOrEqual(2);
-  await expect(input).toHaveValue('拟建设');
+  await expect(input).toHaveValue('主权');
   await page.keyboard.press('Escape');
   await expect(trigger).toBeFocused();
 });
@@ -95,17 +95,17 @@ test('搜索超时后迟到的索引只能服务当前查询，键盘移动不�
   await page.clock.fastForward(6100);
   const retry = page.getByText('重试', {exact: true});
   await expect(retry).toBeVisible();
-  await input.fill('拟建设');
+  await input.fill('主权');
   await retry.click();
   release();
   const rows = page.getByRole('option');
   await expect.poll(() => rows.count()).toBeGreaterThanOrEqual(2);
   const count = await rows.count();
-  await expect(input).toHaveValue('拟建设');
+  await expect(input).toHaveValue('主权');
   const original = await rows.allTextContents();
   const hits = await rows.locator('mark').allTextContents();
   expect(hits.length).toBeGreaterThan(0);
-  expect(hits.every(s => s === '拟建设')).toBe(true);
+  expect(hits.every(s => s === '主权')).toBe(true);
   for (const [key, n] of [['ArrowUp', count - 1], ['ArrowDown', 0], ['ArrowDown', 1]] as const) {
     await input.press(key);
     await expect(rows.nth(n)).toHaveAttribute('aria-selected', 'true');

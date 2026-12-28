@@ -18,7 +18,7 @@ const [{locales, localeConfigs}, originalCode] = await Promise.all([
 ]);
 assert(locales.length, '构建缺少语言配置');
 const publicRoutes = [
-  '', 'about', 'start/handbook',
+  '', 'about', 'start/handbook', 'start/why-goodloop',
   'start/information', 'start/tools', 'start/log',
 ];
 const hrefs = html => [...html.matchAll(/\bhref="([^"]+)"/g)].map(([, link]) => link.replaceAll('&amp;', '&'));

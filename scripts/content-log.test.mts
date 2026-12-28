@@ -278,10 +278,10 @@ test('knowledgePlugin 端到端：新增一篇文章自动出现在 content-log.
   assert.equal(logSearchHits.length, 0, '内容日志展开不得污染 /start/log 的站内搜索');
 });
 
-test('七个语言版本的 log.mdx 与六个非默认语言包的 contentLog 文案完整', () => {
+test('中英两个语言版本的 log.mdx 与英文语言包的 contentLog 文案完整', () => {
   const logPaths = [
     'docs/log.mdx',
-    ...['zh-Hant', 'en', 'ja', 'ko', 'es', 'pt-BR'].map(loc => `i18n/${loc}/docusaurus-plugin-content-docs/current/log.mdx`),
+    ...['en'].map(loc => `i18n/${loc}/docusaurus-plugin-content-docs/current/log.mdx`),
   ];
   for (const rel of logPaths) {
     const src = read(rel);
@@ -289,7 +289,7 @@ test('七个语言版本的 log.mdx 与六个非默认语言包的 contentLog �
     assert.ok(src.includes('<ContentLog />'), `${rel} 缺少 <ContentLog />`);
   }
 
-  for (const locale of ['zh-Hant', 'en', 'ja', 'ko', 'es', 'pt-BR']) {
+  for (const locale of ['en']) {
     const dict = JSON.parse(read(`i18n/${locale}/code.json`)) as Record<string, {message?: string}>;
     for (const key of ['contentLog.aria', 'contentLog.empty', 'contentLog.undated']) {
       assert(typeof dict[key]?.message === 'string' && dict[key]!.message!.trim().length > 0, `${locale} 缺少 ${key}`);

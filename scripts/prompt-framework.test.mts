@@ -85,7 +85,7 @@ test('纯 Markdown 中的 prompt 围栏在 AI 原文导出、整页复制与搜�
   );
 });
 
-test('6 个非默认语言包均包含提示词框架界面文案与三个空框架分组译文', () => {
+test('英文语言包包含提示词框架界面文案与三个空框架分组译文', () => {
   const requiredCodeKeys = [
     'copyPage.hint',
     'promptBlock.defaultTitle',
@@ -109,7 +109,7 @@ test('6 个非默认语言包均包含提示词框架界面文案与三个空框
     'sidebar.guide.category.一起解',
   ];
 
-  for (const locale of ['zh-Hant', 'en', 'ja', 'ko', 'es', 'pt-BR']) {
+  for (const locale of ['en']) {
     const codeDict = JSON.parse(
       readFileSync(new URL(`../i18n/${locale}/code.json`, import.meta.url), 'utf8'),
     ) as Record<string, {message?: string}>;

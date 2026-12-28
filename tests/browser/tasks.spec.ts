@@ -73,7 +73,7 @@ test('文档与查询参数跨语言保持，搜索词只属于原语言', async
   await intercept(page);
   const langs = [...languages.slice(1), languages[0]].map(code => 'htmlLang' in localeConfigs[code]
     ? localeConfigs[code].htmlLang : code);
-  expect(langs).toHaveLength(7);
+  expect(langs).toHaveLength(2);
   await page.goto(docRoute + '?from=property');
   await page.waitForSelector('html[data-has-hydrated=true]');
   const query = page.getByRole('combobox');

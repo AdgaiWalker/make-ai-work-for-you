@@ -247,33 +247,13 @@ const ATTRIBUTION_COPY: Record<string, AttributionFormatter> = {
     publicNote: o => `> 来源：[${o.stream.name}](${o.sourceUrl})（水流 \`${o.source}\`）`,
     privateNote: o => `> 来源：[${o.stream.name}](${o.stream.origin})（非公开源稿，授权汇入本手册）`,
   },
-  'zh-Hant': {
-    publicNote: o => `> 來源：[${o.stream.name}](${o.sourceUrl})（水流 \`${o.source}\`）`,
-    privateNote: o => `> 來源：[${o.stream.name}](${o.stream.origin})（非公開源稿，授權匯入本手冊）`,
-  },
   en: {
     publicNote: o => `> Source: [${o.stream.name}](${o.sourceUrl}) (stream \`${o.source}\`)`,
     privateNote: o => `> Source: [${o.stream.name}](${o.stream.origin}) (unpublished draft shared with this handbook)`,
   },
-  ja: {
-    publicNote: o => `> 出典：[${o.stream.name}](${o.sourceUrl})（ストリーム \`${o.source}\`）`,
-    privateNote: o => `> 出典：[${o.stream.name}](${o.stream.origin})（非公開原稿・本ハンドブック向けに共有）`,
-  },
-  ko: {
-    publicNote: o => `> 출처: [${o.stream.name}](${o.sourceUrl}) (스트림 \`${o.source}\`)`,
-    privateNote: o => `> 출처: [${o.stream.name}](${o.stream.origin}) (비공개 초안, 이 핸드북에 공유됨)`,
-  },
-  es: {
-    publicNote: o => `> Fuente: [${o.stream.name}](${o.sourceUrl}) (corriente \`${o.source}\`)`,
-    privateNote: o => `> Fuente: [${o.stream.name}](${o.stream.origin}) (borrador no publicado compartido con este manual)`,
-  },
-  'pt-BR': {
-    publicNote: o => `> Fonte: [${o.stream.name}](${o.sourceUrl}) (fonte \`${o.source}\`)`,
-    privateNote: o => `> Fonte: [${o.stream.name}](${o.stream.origin}) (rascunho não publicado compartilhado com este manual)`,
-  },
 };
 
-const EXISTING_ATTRIBUTION_RE = /^> (?:来源：|來源：|Source: |出典：|출처: |Fuente: |Fonte: )/m;
+const EXISTING_ATTRIBUTION_RE = /^> (?:来源：|Source: )/m;
 
 /** 为水流汇入文档的 Markdown 原文注入主权署名（供 CopyPage 与 AI 读取的 articles/*.md 共用，按语言本地化、幂等且不改原生页）。 */
 export function attachStreamAttributionMarkdown(

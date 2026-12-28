@@ -105,7 +105,7 @@ test('只有完整的备份才能进入导入确认，缺少主题不能被解�
 
 test('导出区分空记录与读取故障，任何一类读失败都不能交出残缺备份', () => {
   const db = fixture();
-  assert(setRecord('locale', 'ja'));
+  assert(setRecord('locale', 'en'));
   assert(setRecord('watch', {baseline: '1.1.0'}));
   const good = snapshot('dark');
   for (let fault = 1; fault <= 10; fault++) {
@@ -127,7 +127,7 @@ test('上限内的备份可以再次导入，超长的前导零不能撑破文�
     reading: {doc: 'a'.repeat(100), anchor: '𠮷'.repeat(128), fraction: 1/3},
     checks: {version: '0123456789abcdef', selected: Array.from({length: 100}, (_, i) => i)},
     garden: Array(12).fill({u: 1/3, v: 2/3, sky: 4, planted: 1_000_000, stage: 2}),
-    locale: 'zh-Hant', quiet: false, ambience: false, visit: 1_000_000,
+    locale: 'en', quiet: false, ambience: false, visit: 1_000_000,
   };
   const data = {version: 1, theme: 'light', records};
   const source = JSON.stringify(data, null, 2);

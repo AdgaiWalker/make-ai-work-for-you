@@ -74,7 +74,7 @@ The concrete task I want to get off my plate today is: [describe one repetitive 
 ```sh
 pnpm install --frozen-lockfile
 pnpm start            # 本地预览（英文加 --locale en）
-pnpm verify           # 7 语种构建 + 类型检查 + 单元/属性测试 + Z3 形式化证明
+pnpm verify           # 中英双语构建 + 类型检查 + 单元/属性测试 + Z3 形式化证明
 pnpm test:browser     # Playwright 跨浏览器验收
 ```
 
