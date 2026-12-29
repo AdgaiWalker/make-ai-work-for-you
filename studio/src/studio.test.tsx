@@ -36,7 +36,8 @@ import {
   renameGroupInTree,
   reorderDocInTree,
 } from './tree-ops.ts';
-import {setStoredSessionToken, studioApi, type StudioRepoState} from './api.ts';
+import {resolveApiBase, setStoredSessionToken, getStoredSessionToken, studioApi, type StudioRepoState} from './api.ts';
+import {isTrustedEmbedOrigin} from './embed/useRiverEmbedBridge.ts';
 
 const MOCK_STATE: StudioRepoState = {
   headSha: 'abcdef1234567',
@@ -148,6 +149,26 @@ describe('Goodloop Studio IngestWorkbench', () => {
     const submitBtn = screen.getByRole('button', {name: '更新'}) as HTMLButtonElement;
     expect(submitBtn.disabled).toBe(true);
     spy.mockRestore();
+  });
+
+  it('P0 安全守卫：生产域名忽略 ?api=、会话仅存 sessionStorage、嵌入源白名单拦截', () => {
+    expect(resolveApiBase({hostname: 'studio.goodloop.si', search: '?api=https://evil.example'})).toBe('');
+    expect(resolveApiBase({hostname: '127.0.0.1', search: '?api=http://127.0.0.1:8787/'})).toBe('http://127.0.0.1:8787');
+    expect(resolveApiBase({hostname: 'localhost', search: '?api=javascript:alert(1)'})).toBe('');
+
+    window.localStorage.setItem('goodloop_studio_session_jwe', 'legacy-token');
+    setStoredSessionToken('fresh-jwe');
+    expect(getStoredSessionToken()).toBe('fresh-jwe');
+    expect(window.sessionStorage.getItem('goodloop_studio_session_jwe')).toBe('fresh-jwe');
+    expect(window.localStorage.getItem('goodloop_studio_session_jwe')).toBeNull();
+    setStoredSessionToken(null);
+    expect(getStoredSessionToken()).toBeNull();
+
+    expect(isTrustedEmbedOrigin('https://admin.iwalk.pro', 'https://studio.goodloop.si')).toBe(true);
+    expect(isTrustedEmbedOrigin('https://studio.goodloop.si', 'https://studio.goodloop.si')).toBe(true);
+    expect(isTrustedEmbedOrigin('https://evil.example', 'https://studio.goodloop.si')).toBe(false);
+    expect(isTrustedEmbedOrigin('http://127.0.0.1:3000', 'https://studio.goodloop.si')).toBe(false);
+    expect(isTrustedEmbedOrigin('http://127.0.0.1:3000', 'http://localhost:5173')).toBe(true);
   });
 });
 
@@ -323,7 +344,10 @@ describe('Goodloop Studio iframe handoff + handshake login', () => {
 describe('Goodloop Studio prompt-page templates & preview', () => {
   it('按分组推荐默认模板并生成带可复制 prompt 围栏的纯 Markdown 骨架', () => {
     expect(defaultTemplateForGroup('give-first')).toBe('prompt');
+    expect(defaultTemplateForGroup('guide')).toBe('prompt');
+    expect(defaultTemplateForGroup('information')).toBe('feed');
     expect(defaultTemplateForGroup('toolkits')).toBe('tool');
+    expect(defaultTemplateForGroup('tools')).toBe('tool');
     expect(defaultTemplateForGroup('co-create')).toBe('problem');
 
     const promptMd = buildDocTemplate('prompt', '测试: 提示词');
@@ -331,6 +355,14 @@ describe('Goodloop Studio prompt-page templates & preview', () => {
     expect(promptMd).toContain('stage: give');
     expect(promptMd).toContain('kind: prompt');
     expect(promptMd).toContain('```prompt title="复制到任意 AI 对话框"');
+
+    const feedMd = buildDocTemplate('feed', '算力与路由');
+    expect(feedMd).toContain('归属要素');
+    expect(feedMd).toContain('流转规则（信息流 → 工具箱）');
+
+    const toolMd = buildDocTemplate('tool', '本地知识库');
+    expect(toolMd).toContain('归属要素');
+    expect(toolMd).toContain('主权评级');
 
     const blankMd = buildDocTemplate('blank', '空白页');
     expect(blankMd).toBe('---\ntitle: 空白页\n---\n\n# 空白页\n\n');
@@ -671,5 +703,25 @@ describe('Goodloop Studio 交互墓碑防回退守卫 (TB-02 / TB-03 / TB-04)', 
       expect(screen.getByText('/start/tools · 跑不通 1 / 有用 4')).toBeTruthy();
     });
     spy.mockRestore();
+  });
+
+  it('P0 安全守卫：生产域名忽略 ?api=、会话仅存 sessionStorage、嵌入源白名单拦截', () => {
+    expect(resolveApiBase({hostname: 'studio.goodloop.si', search: '?api=https://evil.example'})).toBe('');
+    expect(resolveApiBase({hostname: '127.0.0.1', search: '?api=http://127.0.0.1:8787/'})).toBe('http://127.0.0.1:8787');
+    expect(resolveApiBase({hostname: 'localhost', search: '?api=javascript:alert(1)'})).toBe('');
+
+    window.localStorage.setItem('goodloop_studio_session_jwe', 'legacy-token');
+    setStoredSessionToken('fresh-jwe');
+    expect(getStoredSessionToken()).toBe('fresh-jwe');
+    expect(window.sessionStorage.getItem('goodloop_studio_session_jwe')).toBe('fresh-jwe');
+    expect(window.localStorage.getItem('goodloop_studio_session_jwe')).toBeNull();
+    setStoredSessionToken(null);
+    expect(getStoredSessionToken()).toBeNull();
+
+    expect(isTrustedEmbedOrigin('https://admin.iwalk.pro', 'https://studio.goodloop.si')).toBe(true);
+    expect(isTrustedEmbedOrigin('https://studio.goodloop.si', 'https://studio.goodloop.si')).toBe(true);
+    expect(isTrustedEmbedOrigin('https://evil.example', 'https://studio.goodloop.si')).toBe(false);
+    expect(isTrustedEmbedOrigin('http://127.0.0.1:3000', 'https://studio.goodloop.si')).toBe(false);
+    expect(isTrustedEmbedOrigin('http://127.0.0.1:3000', 'http://localhost:5173')).toBe(true);
   });
 });

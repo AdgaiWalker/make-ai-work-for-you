@@ -99,7 +99,7 @@ test('文档与查询参数跨语言保持，搜索词只属于原语言', async
   }
 });
 
-test('当前部署的七语种复制与公开 Markdown 相符，搜到的出处属于当前语言', async ({page}) => {
+test('当前部署的中英双语复制与公开 Markdown 相符，搜到的出处属于当前语言', async ({page}) => {
   await intercept(page);
   for (const locale of languages) {
     const prefix = locale === 'zh-Hans' ? '' : '/' + locale;

@@ -263,13 +263,13 @@
 .resume strong {overflow: hidden; text-overflow: ellipsis;}
 .resume:hover strong {text-decoration: underline; text-underline-offset: 4px;}
 
-.world:is(:lang(en), :lang(es), :lang(pt)) .slogan {letter-spacing: 0.015em; font-size: min(3.1cqh, 2.6vw);}
-.world:is(:lang(en), :lang(es), :lang(pt)) .sign span {font-size: 0.81em; letter-spacing: normal;}
+.world:lang(en) .slogan {letter-spacing: 0.015em; font-size: min(3.1cqh, 2.6vw);}
+.world:lang(en) .sign span {font-size: 0.81em; letter-spacing: normal;}
 
 @container (max-aspect-ratio: 1/1) {
   .title {top: 25%;}
   .slogan {font-size: min(4.68vw, 3.28cqh); letter-spacing: 0.055em;}
-  .world:is(:lang(en), :lang(es), :lang(pt)) .slogan {font-size: min(3.1cqh, 4.2vw);}
+  .world:lang(en) .slogan {font-size: min(3.1cqh, 4.2vw);}
   .sign {
     --face: translate(34vw, 61cqh);
     width: min(31vw, 24cqh);

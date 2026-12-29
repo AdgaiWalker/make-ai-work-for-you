@@ -2,9 +2,27 @@ import type {StreamArticleItem, StreamsRegistry} from '@stream-river/core';
 
 const SESSION_KEY = 'goodloop_studio_session_jwe';
 
-export function resolveApiBase(): string {
-  const fromQuery =
-    typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('api')?.trim() : '';
+function isLoopbackHost(hostname: string): boolean {
+  const lower = hostname.toLowerCase();
+  return lower === 'localhost' || lower === '127.0.0.1' || lower === '[::1]';
+}
+
+export function resolveApiBase(locationLike?: {hostname: string; search: string}): string {
+  const loc = locationLike ?? (typeof window !== 'undefined' ? window.location : undefined);
+  let fromQuery = '';
+  if (loc && isLoopbackHost(loc.hostname)) {
+    const raw = new URLSearchParams(loc.search).get('api')?.trim() ?? '';
+    if (raw) {
+      try {
+        const parsed = new URL(raw);
+        if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+          fromQuery = parsed.origin + parsed.pathname.replace(/\/+$/, '');
+        }
+      } catch {
+        fromQuery = '';
+      }
+    }
+  }
   const fromEnv = (import.meta as {env?: Record<string, string | undefined>}).env?.VITE_STUDIO_API_BASE?.trim();
   const base = fromQuery || fromEnv || '';
   return base.replace(/\/+$/, '');
@@ -12,7 +30,7 @@ export function resolveApiBase(): string {
 
 export function getStoredSessionToken(): string | null {
   try {
-    return window.sessionStorage.getItem(SESSION_KEY) || window.localStorage.getItem(SESSION_KEY);
+    return window.sessionStorage.getItem(SESSION_KEY);
   } catch {
     return null;
   }
@@ -22,11 +40,10 @@ export function setStoredSessionToken(token: string | null): void {
   try {
     if (token) {
       window.sessionStorage.setItem(SESSION_KEY, token);
-      window.localStorage.setItem(SESSION_KEY, token);
     } else {
       window.sessionStorage.removeItem(SESSION_KEY);
-      window.localStorage.removeItem(SESSION_KEY);
     }
+    window.localStorage.removeItem(SESSION_KEY);
   } catch {
     // ignore storage errors
   }

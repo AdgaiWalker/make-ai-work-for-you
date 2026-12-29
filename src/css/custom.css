@@ -440,12 +440,6 @@ html.docs-doc-page {scrollbar-gutter: stable;}
   .navbar__items--right > div:has([data-appearance])::before {margin-inline: 0.25rem 0.3rem;}
   .navbar__items--right > div:has([data-appearance])::after {margin-inline: 0.3rem 0.2rem;}
 }
-@media (min-width: 997px) and (max-width: 1050px) {
-  .navbar:is(:lang(pt), :lang(es)) {--ifm-navbar-padding-horizontal: 1rem;}
-  .navbar:is(:lang(pt), :lang(es)) .navbar__brand {margin-right: 0.5rem;}
-  .navbar:is(:lang(pt), :lang(es)) .navbar__items--right > .navbar__link:not(.navbar-page-link):not(.header-github-link),
-  .navbar:is(:lang(pt), :lang(es)) .navbar__items--right > .guide-menu:not([data-locale-menu]) {padding-inline: 0.42rem;}
-}
 @media (max-width: 996px) {
   .navbar {--ifm-navbar-sidebar-width: min(25rem, 94vw);}
   .navbar__brand {margin-right: 0.25rem; min-block-size: 2.75rem;}

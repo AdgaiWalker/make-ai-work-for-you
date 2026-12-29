@@ -44,10 +44,12 @@ export function DocsSidebar({
   const [newDocTitle, setNewDocTitle] = useState('');
   const [newDocSlug, setNewDocSlug] = useState('');
   const [newDocGroup, setNewDocGroup] = useState(
-    () => groups.find(g => g.id === 'give-first')?.id ?? groups[0]?.id ?? '',
+    () => groups.find(g => g.id === 'guide')?.id ?? groups.find(g => g.id === 'give-first')?.id ?? groups[0]?.id ?? '',
   );
   const [newDocTemplate, setNewDocTemplate] = useState<DocTemplateId>(() =>
-    defaultTemplateForGroup(groups.find(g => g.id === 'give-first')?.id ?? groups[0]?.id ?? ''),
+    defaultTemplateForGroup(
+      groups.find(g => g.id === 'guide')?.id ?? groups.find(g => g.id === 'give-first')?.id ?? groups[0]?.id ?? '',
+    ),
   );
   const [templateTouched, setTemplateTouched] = useState(false);
   const [newGroupName, setNewGroupName] = useState('');
@@ -190,7 +192,8 @@ export function DocsSidebar({
               setFormError(null);
               setInvalidField(null);
               setTemplateTouched(false);
-              const preferredGroup = groups.find(g => g.id === 'give-first')?.id ?? groups[0]?.id ?? '';
+              const preferredGroup =
+                groups.find(g => g.id === 'guide')?.id ?? groups.find(g => g.id === 'give-first')?.id ?? groups[0]?.id ?? '';
               if (!groups.some(g => g.id === newDocGroup)) {
                 setNewDocGroup(preferredGroup);
                 setNewDocTemplate(defaultTemplateForGroup(preferredGroup));

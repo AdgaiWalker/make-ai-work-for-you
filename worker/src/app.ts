@@ -42,6 +42,7 @@ export interface CreateStudioAppOptions {
   gateway?: RepoGateway;
   fetchImpl?: typeof fetch;
   envOverride?: Partial<WorkerEnv>;
+  telemetryRateLimit?: {windowMs: number; maxWrites: number};
 }
 
 export type StudioAccessMode = 'owner_only' | 'collaborators';
@@ -86,7 +87,58 @@ export function createStudioApp(options?: CreateStudioAppOptions) {
     : (input, init) => fetch(input, init);
   const memoryHandshakes = new Map<string, {token: string; expiresAt: number}>();
   const memoryTelemetry = new Map<string, string>();
+  const telemetryRateLimit = options?.telemetryRateLimit ?? {windowMs: 60_000, maxWrites: 60};
+  const telemetryHits = new Map<string, {count: number; resetAt: number}>();
   let memoryAccessPolicy: StudioAccessPolicy = {...DEFAULT_ACCESS_POLICY};
+
+  const getAllowedTelemetryOrigins = (env: ReturnType<typeof resolveEnv>): Set<string> => {
+    const allowed = new Set<string>([env.STUDIO_ORIGIN]);
+    const publicSiteOrigin = env.STUDIO_ORIGIN.replace('//studio.', '//');
+    allowed.add(publicSiteOrigin);
+    try {
+      const parsed = new URL(publicSiteOrigin);
+      if (!parsed.hostname.startsWith('www.') && !['localhost', '127.0.0.1'].includes(parsed.hostname)) {
+        allowed.add(`${parsed.protocol}//www.${parsed.hostname}${parsed.port ? `:${parsed.port}` : ''}`);
+      }
+    } catch {
+      // ignore invalid origin
+    }
+    return allowed;
+  };
+
+  const isAllowedTelemetryOrigin = (origin: string | undefined, env: ReturnType<typeof resolveEnv>): boolean => {
+    if (!origin) return false;
+    if (getAllowedTelemetryOrigins(env).has(origin)) return true;
+    if (env.DEV_AUTH_ENABLED === 'true') {
+      try {
+        const parsed = new URL(origin);
+        return (
+          (parsed.protocol === 'http:' || parsed.protocol === 'https:') &&
+          (parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1')
+        );
+      } catch {
+        return false;
+      }
+    }
+    return false;
+  };
+
+  const allowTelemetryWrite = (bucketKey: string): boolean => {
+    const now = Date.now();
+    const entry = telemetryHits.get(bucketKey);
+    if (!entry || entry.resetAt <= now) {
+      if (telemetryHits.size > 512) {
+        for (const [k, v] of telemetryHits) {
+          if (v.resetAt <= now) telemetryHits.delete(k);
+        }
+      }
+      telemetryHits.set(bucketKey, {count: 1, resetAt: now + telemetryRateLimit.windowMs});
+      return true;
+    }
+    if (entry.count >= telemetryRateLimit.maxWrites) return false;
+    entry.count += 1;
+    return true;
+  };
 
   const readAccessPolicy = async (env: WorkerEnv): Promise<StudioAccessPolicy> => {
     if (env.AUTH_HANDSHAKES) {
@@ -171,11 +223,10 @@ export function createStudioApp(options?: CreateStudioAppOptions) {
     const started = performance.now();
     const env = resolveEnv(c.env, options?.envOverride);
     const isPublicTelemetry = c.req.path === '/api/telemetry';
-    const publicSiteOrigin = env.STUDIO_ORIGIN.replace('//studio.', '//');
     const middleware = cors({
       origin: origin => {
         if (origin === env.STUDIO_ORIGIN) return origin;
-        if (isPublicTelemetry && origin === publicSiteOrigin) return origin;
+        if (isPublicTelemetry && isAllowedTelemetryOrigin(origin, env)) return origin;
         return env.STUDIO_ORIGIN;
       },
       allowMethods: ['GET', 'POST', 'OPTIONS'],
@@ -785,14 +836,27 @@ export function createStudioApp(options?: CreateStudioAppOptions) {
 
   // 10. POST /api/telemetry (public anonymous reader signals, zero cookies/PII)
   app.post('/api/telemetry', async c => {
+    const env = resolveEnv(c.env, options?.envOverride);
+    const origin = c.req.header('Origin');
+    if (!isAllowedTelemetryOrigin(origin, env)) {
+      return c.json({code: 'forbidden-origin', message: '不允许的遥测来源'}, 403);
+    }
     const body = await c.req.json().catch(() => null);
     const event = validateTelemetryEvent(body);
     if (!event) {
       return c.json({code: 'invalid-telemetry', message: '无效的事件负载'}, 400);
     }
-    const env = resolveEnv(c.env, options?.envOverride);
-    const store = createTelemetryStore(env.AUTH_HANDSHAKES, memoryTelemetry);
-    await recordTelemetryEvent(store, event);
+    const rateKey = c.req.header('CF-Connecting-IP') || origin || 'global';
+    if (!allowTelemetryWrite(rateKey)) {
+      return c.json({code: 'rate-limited', message: '遥测写入过于频繁，请稍后重试'}, 429);
+    }
+    const kv = env.TELEMETRY_KV ?? env.AUTH_HANDSHAKES;
+    const store = createTelemetryStore(kv, memoryTelemetry);
+    try {
+      await recordTelemetryEvent(store, event);
+    } catch (err) {
+      console.warn('[goodloop-telemetry] write skipped:', err instanceof Error ? err.message : String(err));
+    }
     return c.json({ok: true}, 202);
   });
 
@@ -802,7 +866,8 @@ export function createStudioApp(options?: CreateStudioAppOptions) {
     if (!auth.ok) return c.json({code: auth.code, message: auth.message}, auth.status);
     const env = resolveEnv(c.env, options?.envOverride);
     const days = Number(c.req.query('days') ?? '14');
-    const store = createTelemetryStore(env.AUTH_HANDSHAKES, memoryTelemetry);
+    const kv = env.TELEMETRY_KV ?? env.AUTH_HANDSHAKES;
+    const store = createTelemetryStore(kv, memoryTelemetry);
     return c.json(await readTelemetrySummary(store, days));
   });
 

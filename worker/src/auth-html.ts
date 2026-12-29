@@ -15,6 +15,15 @@ export interface WorkerEnv {
   /** 仅本地开发与沙盒 E2E 允许开启 */
   DEV_AUTH_ENABLED?: string;
   AUTH_HANDSHAKES?: AuthHandshakeStore;
+  /** 可选独立遥测 KV，避免匿名统计打满登录握手命名空间 */
+  TELEMETRY_KV?: AuthHandshakeStore;
+}
+
+function safeScriptJson(value: unknown): string {
+  return JSON.stringify(value)
+    .replace(/</g, '\\u003c')
+    .replace(/>/g, '\\u003e')
+    .replace(/&/g, '\\u0026');
 }
 
 export function isRepoOwner(login: string, env: {GITHUB_REPO_OWNER: string}): boolean {
@@ -48,11 +57,11 @@ export function getBearerToken(authHeader: string | undefined): string | null {
 }
 
 export function renderPopupDeniedHtml(studioOrigin: string, login: string, customMessage?: string): string {
-  const safeOrigin = JSON.stringify(studioOrigin);
+  const safeOrigin = safeScriptJson(studioOrigin);
   const message =
     customMessage ||
     `当前 GitHub 账号（@${login}）未获得 Goodloop 仓库编辑权限。如需协作，请联系管理员在 GitHub Collaborators 中添加。`;
-  const safeMsg = JSON.stringify(message);
+  const safeMsg = safeScriptJson(message);
   return `<!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><title>无编辑权限 · Goodloop Studio</title>
 <style>body{font-family:system-ui,-apple-system,sans-serif;padding:28px;color:#111;background:#fafafa;line-height:1.6}h1{font-size:18px;margin:0 0 8px}p{margin:0;color:#525252;font-size:14px}</style>
@@ -81,8 +90,8 @@ export function renderPopupDeniedHtml(studioOrigin: string, login: string, custo
 }
 
 export function renderPopupCallbackHtml(studioOrigin: string, token: string, hasHandshake = false): string {
-  const safeOrigin = JSON.stringify(studioOrigin);
-  const safeToken = JSON.stringify(token);
+  const safeOrigin = safeScriptJson(studioOrigin);
+  const safeToken = safeScriptJson(token);
   const safeHandshake = hasHandshake ? 'true' : 'false';
   return `<!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><title>Goodloop Studio 登录完成</title>
@@ -136,7 +145,7 @@ export function renderPopupCallbackHtml(studioOrigin: string, token: string, has
       return;
     }
     try { window.sessionStorage.setItem('goodloop_studio_session_jwe', token); } catch (e) {}
-    try { window.localStorage.setItem('goodloop_studio_session_jwe', token); } catch (e) {}
+    try { window.localStorage.removeItem('goodloop_studio_session_jwe'); } catch (e) {}
     var link = document.getElementById('openStudio');
     if (link) {
       link.setAttribute('href', studioOrigin);

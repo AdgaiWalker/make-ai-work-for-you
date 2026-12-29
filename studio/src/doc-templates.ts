@@ -1,16 +1,18 @@
-export type DocTemplateId = 'prompt' | 'tool' | 'problem' | 'blank';
+export type DocTemplateId = 'prompt' | 'feed' | 'tool' | 'problem' | 'blank';
 
 export const DOC_TEMPLATES: ReadonlyArray<{id: DocTemplateId; label: string}> = [
   {id: 'prompt', label: '可复制提示词页'},
+  {id: 'feed', label: '信息流 · 流动供给'},
   {id: 'tool', label: '实践资料与工具'},
   {id: 'problem', label: '共创议题'},
   {id: 'blank', label: '空白页面'},
 ];
 
 export function defaultTemplateForGroup(groupId: string): DocTemplateId {
-  if (groupId === 'give-first') return 'prompt';
+  if (groupId === 'information') return 'feed';
   if (groupId === 'toolkits' || groupId === 'tools') return 'tool';
   if (groupId === 'co-create') return 'problem';
+  if (groupId === 'guide' || groupId === 'give-first') return 'prompt';
   return 'prompt';
 }
 
@@ -65,6 +67,34 @@ export function buildDocTemplate(templateId: DocTemplateId, rawTitle: string): s
     ].join('\n');
   }
 
+  if (templateId === 'feed') {
+    return [
+      '---',
+      `title: ${yamlTitle}`,
+      'stage: give',
+      'kind: material',
+      'status: draft',
+      'tested_on: 多模型路由',
+      'cost: 按需',
+      '---',
+      '',
+      `# ${title}`,
+      '',
+      '## 资源与路由清单',
+      '',
+      '| 资源 / 渠道 | 归属要素 | 核心价值 | 准入门槛与风控提示 | 更新频率 | 备选替代方案 |',
+      '| :--- | :--- | :--- | :--- | :--- | :--- |',
+      '| [待补充] | 算力 / 模型 / 数据 | [待补充] | [待补充] | 按需 | [待补充] |',
+      '',
+      '## 流转规则（信息流 → 工具箱）',
+      '',
+      '1. **信息流（发现）**：记录归属要素（`算力` / `模型` / `数据`）、风控边界与备选方案。',
+      '2. **Prompt 手册（学习）**：拿 1–2 个真实小任务试跑验证。',
+      '3. **工具箱（沉淀或淘汰）**：跑通后升格为「常用」，跑不通直接删掉或归档避坑。',
+      '',
+    ].join('\n');
+  }
+
   if (templateId === 'tool') {
     return [
       '---',
@@ -81,6 +111,12 @@ export function buildDocTemplate(templateId: DocTemplateId, rawTitle: string): s
       '## 解决什么问题',
       '',
       '<!-- 这份资料或工具帮读者省下哪一步精力 -->',
+      '',
+      '## 归属与主权清单',
+      '',
+      '| 工具与定位 | 归属要素 | 状态 | 主权评级 | 适用场景与备份 / 替代策略 |',
+      '| :--- | :--- | :--- | :--- | :--- |',
+      '| [待补充] | 算力 / 模型 / 数据 / 学习 | 实验 | 高 / 中 / 低 | [待补充] |',
       '',
       '## 最低条件',
       '',

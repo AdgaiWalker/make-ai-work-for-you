@@ -197,7 +197,7 @@ test('完整 8 类可移植记录的备份往返无损，非法数值和越界�
   ), {seed: 780433, numRuns: 30});
 });
 
-test('noSearch 关闭搜索词存储，七语种搜索词相互隔离且受 64 单元与代理对约束', () => {
+test('noSearch 关闭搜索词存储，中英双语搜索词相互隔离且受 64 单元与代理对约束', () => {
   fc.assert(fc.property(
     fc.constantFrom(...languages), fc.constantFrom(...languages),
     fc.string({minLength: 1, maxLength: 90}),

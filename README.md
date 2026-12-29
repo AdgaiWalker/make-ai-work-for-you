@@ -40,7 +40,7 @@ The concrete task I want to get off my plate today is: [describe one repetitive 
 ## 三条原则 · Three Principles
 
 - **人握方向，AI 跑步骤（Human Direction, AI Execution）**：人只定目标与验收死标准，把可替换的步骤交给机器；衡量好坏的标准只有一个——**人能否自由离席**，只在**信息安全、花钱、对外发言**三条不可逆边界回到人做决定。
-- **个人数据神圣不可侵犯（Local Data Sovereignty）**：站点零账号、零 Cookie 追踪；阅读进度与核对清单全部存放在你自己的浏览器本地，随时导出 JSON 带走，停掉任何订阅都不归零。
+- **个人数据神圣不可侵犯（Local Data Sovereignty）**：站点零账号、零 Cookie、零个人身份追踪（仅按页与按钮汇总匿名计数，遵守浏览器 DNT，不含 IP、Cookie 或账号信息）；阅读进度与核对清单全部存放在你自己的浏览器本地，随时导出 JSON 带走，停掉任何订阅都不归零。
 - **源流开源，署名不灭（Open Streams, Sovereign Attribution）**：通过 `stream-river/v1` 协议连接独立创作者博客（如 [iwalk.pro](https://www.iwalk.pro)），文章汇入公共索引的同时永久保留原作者署名、回链与随时退出的权利。
 
 ## 5 分钟接入你的独立博客 · Connect Your Blog (`stream-river/v1`)

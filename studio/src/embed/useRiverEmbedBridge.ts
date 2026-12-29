@@ -16,6 +16,29 @@ export interface StreamHandoffDraft {
   sha256?: string;
 }
 
+const TRUSTED_EMBED_ORIGINS = ['https://admin.iwalk.pro'] as const;
+
+function isLoopbackOrigin(origin: string): boolean {
+  try {
+    const parsed = new URL(origin);
+    const host = parsed.hostname.toLowerCase();
+    return (
+      (parsed.protocol === 'http:' || parsed.protocol === 'https:') &&
+      (host === 'localhost' || host === '127.0.0.1' || host === '[::1]')
+    );
+  } catch {
+    return false;
+  }
+}
+
+export function isTrustedEmbedOrigin(origin: string | null | undefined, currentOrigin: string): boolean {
+  if (!origin) return false;
+  if (origin === currentOrigin) return true;
+  if ((TRUSTED_EMBED_ORIGINS as readonly string[]).includes(origin)) return true;
+  if (isLoopbackOrigin(currentOrigin) && isLoopbackOrigin(origin)) return true;
+  return false;
+}
+
 export function useRiverEmbedBridge(options: {
   riverId?: string;
   onHandoff: (draft: StreamHandoffDraft) => void;
@@ -39,9 +62,11 @@ export function useRiverEmbedBridge(options: {
 
   useEffect(() => {
     if (!isEmbed || typeof window === 'undefined') return;
-    const expectedOrigin = new URLSearchParams(window.location.search).get('hostOrigin')?.trim() || null;
+    const rawHostOrigin = new URLSearchParams(window.location.search).get('hostOrigin')?.trim() || null;
+    const expectedOrigin = isTrustedEmbedOrigin(rawHostOrigin, window.location.origin) ? rawHostOrigin : null;
 
     const handleMessage = (event: MessageEvent) => {
+      if (!isTrustedEmbedOrigin(event.origin, window.location.origin)) return;
       if (expectedOrigin && event.origin !== expectedOrigin) return;
       if (!isValidEmbedMessage(event.data)) return;
       const msg = event.data as RiverEmbedMessage;
@@ -82,7 +107,7 @@ export function useRiverEmbedBridge(options: {
     };
 
     window.addEventListener('message', handleMessage);
-    const targetOrigin = expectedOrigin || '*';
+    const targetOrigin = expectedOrigin || TRUSTED_EMBED_ORIGINS[0];
     if (window.parent && window.parent !== window) {
       window.parent.postMessage(
         {
@@ -101,8 +126,8 @@ export function useRiverEmbedBridge(options: {
   const notifySynced = useCallback(
     (payload: {slug: string; doc: string; url: string; groupPath: string[]; mode: 'commit' | 'pr'; prUrl?: string}) => {
       if (!isEmbed || !window.parent || window.parent === window) return;
-      const targetOrigin = hostOriginRef.current || new URLSearchParams(window.location.search).get('hostOrigin');
-      if (!targetOrigin) return;
+      const candidateOrigin = hostOriginRef.current || new URLSearchParams(window.location.search).get('hostOrigin')?.trim();
+      if (!isTrustedEmbedOrigin(candidateOrigin, window.location.origin)) return;
       window.parent.postMessage(
         {
           protocol: RIVER_EMBED_PROTOCOL_VERSION,
@@ -110,7 +135,7 @@ export function useRiverEmbedBridge(options: {
           riverId: options.riverId ?? 'goodloop',
           ...payload,
         } satisfies RiverEmbedMessage,
-        targetOrigin,
+        candidateOrigin!,
       );
     },
     [isEmbed, options.riverId],

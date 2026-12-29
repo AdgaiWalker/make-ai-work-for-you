@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {createStudioApp} from './app.ts';
+import {renderPopupCallbackHtml, renderPopupDeniedHtml, type AuthHandshakeStore} from './auth-html.ts';
 import type {AtomicMutationFiles, MutationResult, RepoGateway, RepoStateSnapshot} from './github.ts';
 import {sealSession, unsealSession} from './session.ts';
 
@@ -958,4 +959,77 @@ test('worker: POST /api/telemetry 匿名采集与 GET /api/telemetry/summary 鉴
   assert.equal(summary.topPrompts[0]?.key, '/start/handbook · 首课派单模板');
   assert.equal(summary.topZeroHits[0]?.key, 'mcp 部署');
   assert.deepEqual(summary.pageFeedback[0], {path: '/start/tools', helpful: 1, broken: 1});
+});
+
+test('worker: 遥测来源校验、限流、TELEMETRY_KV 隔离与弹窗脚本转义', async () => {
+  const makeKv = (): AuthHandshakeStore & {data: Map<string, string>} => {
+    const data = new Map<string, string>();
+    return {
+      data,
+      get: async key => data.get(key) ?? null,
+      put: async (key, value) => {
+        data.set(key, value);
+      },
+      delete: async key => {
+        data.delete(key);
+      },
+    };
+  };
+
+  const authKv = makeKv();
+  const telemetryKv = makeKv();
+  const app = createStudioApp({
+    telemetryRateLimit: {windowMs: 60_000, maxWrites: 2},
+    envOverride: {
+      SESSION_SECRET: 'test-session-secret-0123456789abcdef',
+      GITHUB_REPO_OWNER: 'AdgaiWalker',
+      GITHUB_REPO_NAME: 'make-ai-work-for-you',
+      STUDIO_ORIGIN: 'https://studio.goodloop.si',
+      AUTH_HANDSHAKES: authKv,
+      TELEMETRY_KV: telemetryKv,
+    },
+  });
+
+  // 1. 缺失或非法 Origin 返回 403，不碰 KV
+  for (const headers of [
+    {'Content-Type': 'application/json'},
+    {'Content-Type': 'application/json', Origin: 'https://evil.example'},
+  ] as Array<Record<string, string>>) {
+    const res = await app.request('/api/telemetry', {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({type: 'page_view', path: '/start/handbook'}),
+    });
+    assert.equal(res.status, 403);
+  }
+  assert.equal(telemetryKv.data.size, 0);
+  assert.equal(authKv.data.size, 0);
+
+  // 2. www.goodloop.si 允许写入且仅落入 TELEMETRY_KV；第 3 次触发 429 限流
+  for (let i = 0; i < 2; i += 1) {
+    const res = await app.request('/api/telemetry', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json', Origin: 'https://www.goodloop.si'},
+      body: JSON.stringify({type: 'page_view', path: '/start/handbook'}),
+    });
+    assert.equal(res.status, 202);
+    assert.equal(res.headers.get('Access-Control-Allow-Origin'), 'https://www.goodloop.si');
+  }
+  const limited = await app.request('/api/telemetry', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json', Origin: 'https://www.goodloop.si'},
+    body: JSON.stringify({type: 'page_view', path: '/start/handbook'}),
+  });
+  assert.equal(limited.status, 429);
+  assert.equal(authKv.data.size, 0, '遥测绝不能污染 AUTH_HANDSHAKES');
+  assert.equal(telemetryKv.data.size, 1);
+
+  // 3. 弹窗 HTML 必须转义 </script> 与禁止写入 localStorage
+  const deniedHtml = renderPopupDeniedHtml('https://studio.goodloop.si', 'alice', 'bad </script><script>alert(1)</script>');
+  assert(!deniedHtml.includes('var msg = "bad </script>'));
+  assert(deniedHtml.includes('\\u003c/script\\u003e'));
+
+  const cbHtml = renderPopupCallbackHtml('https://studio.goodloop.si', 'tok-123', false);
+  assert(!cbHtml.includes("localStorage.setItem('goodloop_studio_session_jwe'"));
+  assert(cbHtml.includes("sessionStorage.setItem('goodloop_studio_session_jwe'"));
 });

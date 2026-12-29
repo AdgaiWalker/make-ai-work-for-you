@@ -50,6 +50,7 @@ export default function SearchBar() {
 
   useEffect(() => {
     if (!tools || searchTerm.length < 2 || results.length > 0) return;
+    if (/@|\bsk-[a-z0-9_-]{6,}|\bgh[pous]_[a-z0-9_]{6,}|\bbearer\s+/i.test(searchTerm)) return;
     const key = `${locale}:${searchTerm.toLowerCase()}`;
     if (reportedZeroHits.current.has(key)) return;
     const timer = window.setTimeout(() => {
