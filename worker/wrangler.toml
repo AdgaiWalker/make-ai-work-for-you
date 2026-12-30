@@ -16,6 +16,12 @@ run_worker_first = ["/api/*"]
 binding = "AUTH_HANDSHAKES"
 id = "5fed231a7e244fecbb4d3b93d05f24f7"
 
+[[d1_databases]]
+binding = "SUBMISSIONS_DB"
+database_name = "studio_submissions_db"
+database_id = "df11cbf1-2cb9-4f2a-94f6-304c5afad82e"
+migrations_dir = "./migrations"
+
 [observability]
 enabled = true
 
@@ -27,6 +33,8 @@ GITHUB_REPO_OWNER = "AdgaiWalker"
 GITHUB_REPO_NAME = "make-ai-work-for-you"
 GITHUB_BRANCH = "main"
 STUDIO_ORIGIN = "https://studio.goodloop.si"
+CUSPNOW_ISSUER = "https://id.cuspnow.com"
+CUSPNOW_CLIENT_ID = "goodloop-studio"
 
 # Secrets to configure via `wrangler secret put`:
 # - GITHUB_CLIENT_ID

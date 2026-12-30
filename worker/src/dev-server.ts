@@ -14,6 +14,8 @@ const app = createStudioApp({
     STUDIO_ORIGIN: studioOrigin,
     DEV_AUTH_ENABLED: 'true',
     SESSION_SECRET: process.env.SESSION_SECRET || 'local-e2e-session-secret-32-bytes-minimum',
+    ...(process.env.CUSPNOW_ISSUER ? {CUSPNOW_ISSUER: process.env.CUSPNOW_ISSUER} : {}),
+    CUSPNOW_CLIENT_ID: process.env.CUSPNOW_CLIENT_ID || 'goodloop-studio',
   },
 });
 

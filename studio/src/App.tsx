@@ -12,10 +12,36 @@ import {useRiverEmbedBridge} from './embed/useRiverEmbedBridge.ts';
 import {AccessModeSwitch} from './components/AccessModeSwitch.tsx';
 import type {IngestCandidate} from './views/StreamsInboxView.tsx';
 
+const ContributorView = lazy(() =>
+  import('./views/ContributorView.tsx').then(m => ({default: m.ContributorView})),
+);
 const DeploysView = lazy(() => import('./views/DeploysView.tsx').then(m => ({default: m.DeploysView})));
 const IngestWorkbench = lazy(() => import('./views/IngestWorkbench.tsx').then(m => ({default: m.IngestWorkbench})));
 const StreamsInboxView = lazy(() => import('./views/StreamsInboxView.tsx').then(m => ({default: m.StreamsInboxView})));
 const TreeDocsView = lazy(() => import('./views/TreeDocsView.tsx').then(m => ({default: m.TreeDocsView})));
+
+const PENDING_HANDOFF_KEY = 'goodloop_pending_handoff';
+
+function readPendingHandoff(): IngestCandidate | null {
+  try {
+    const raw = window.sessionStorage.getItem(PENDING_HANDOFF_KEY);
+    return raw ? (JSON.parse(raw) as IngestCandidate) : null;
+  } catch {
+    return null;
+  }
+}
+
+function savePendingHandoff(draft: IngestCandidate | null): void {
+  try {
+    if (draft) {
+      window.sessionStorage.setItem(PENDING_HANDOFF_KEY, JSON.stringify(draft));
+    } else {
+      window.sessionStorage.removeItem(PENDING_HANDOFF_KEY);
+    }
+  } catch {
+    // ignore storage errors
+  }
+}
 
 type TabKey = 'docs' | 'inbox' | 'deploys';
 
@@ -36,7 +62,7 @@ export function App() {
   const [user, setUser] = useState<StudioUser | null>(null);
   const [state, setState] = useState<StudioRepoState | null>(null);
   const [tab, setTab] = useState<TabKey>('docs');
-  const [candidate, setCandidate] = useState<IngestCandidate | null>(null);
+  const [candidate, setCandidate] = useState<IngestCandidate | null>(() => readPendingHandoff());
   const [status, setStatus] = useState<{tone: 'ok' | 'err'; text: string} | null>(null);
   const [booting, setBooting] = useState(true);
   const [wideEditor, setWideEditor] = useState(false);
@@ -54,7 +80,7 @@ export function App() {
   const {isEmbed, notifySynced} = useRiverEmbedBridge({
     riverId: 'goodloop',
     onHandoff: draft => {
-      setCandidate({
+      const nextCandidate: IngestCandidate = {
         streamId: draft.streamId,
         streamOrigin: draft.streamOrigin,
         streamName: draft.streamId,
@@ -63,7 +89,9 @@ export function App() {
         rawContent: draft.portableMarkdown,
         format: 'portable-markdown/v1',
         sourcePublic: draft.sourcePublic,
-      });
+      };
+      savePendingHandoff(nextCandidate);
+      setCandidate(nextCandidate);
       setStatus({tone: 'ok', text: `已接收「${draft.title}」`});
     },
   });
@@ -86,7 +114,12 @@ export function App() {
       return;
     }
     try {
-      const [me, repoState] = await Promise.all([studioApi.me(), studioApi.getState()]);
+      const me = await studioApi.me();
+      if (me.authProvider === 'cuspnow' && !me.canPush) {
+        setUser(me);
+        setState(null);
+        return;
+      }
       if (!me.canPush) {
         setStoredSessionToken(null);
         setUser(null);
@@ -94,6 +127,7 @@ export function App() {
         setStatus({tone: 'err', text: '当前账号未获得 Goodloop 仓库编辑权限'});
         return;
       }
+      const repoState = await studioApi.getState();
       setUser(me);
       setState(repoState);
     } catch (err) {
@@ -216,6 +250,17 @@ export function App() {
     [acceptToken, rejectAuth, stopHandshakePoll],
   );
 
+  const handleCuspnowLogin = () => {
+    const apiBase = resolveApiBase();
+    const handshake = createHandshakeId();
+    window.open(
+      `${apiBase}/api/auth/cuspnow/start?handshake=${encodeURIComponent(handshake)}`,
+      'goodloop-studio-auth',
+      'width=520,height=640',
+    );
+    startHandshakePoll(handshake);
+  };
+
   const handleLogin = async () => {
     const apiBase = resolveApiBase();
     const handshake = createHandshakeId();
@@ -260,41 +305,47 @@ export function App() {
                   Goodloop
                 </span>
               ) : null}
-              <nav className="studio-tabs" aria-label="主导航">
-                <button
-                  type="button"
-                  className={`studio-tab ${!candidate && tab === 'docs' ? 'is-active' : ''}`}
-                  onClick={() => {
-                    setCandidate(null);
-                    setTab('docs');
-                  }}
-                >
-                  <FileText size={15} aria-hidden="true" />
-                  文档
-                </button>
-                <button
-                  type="button"
-                  className={`studio-tab ${candidate || tab === 'inbox' ? 'is-active' : ''}`}
-                  onClick={() => {
-                    setCandidate(null);
-                    setTab('inbox');
-                  }}
-                >
-                  <Inbox size={15} aria-hidden="true" />
-                  水流
-                </button>
-                <button
-                  type="button"
-                  className={`studio-tab ${!candidate && tab === 'deploys' ? 'is-active' : ''}`}
-                  onClick={() => {
-                    setCandidate(null);
-                    setTab('deploys');
-                  }}
-                >
-                  <Activity size={15} aria-hidden="true" />
-                  发布
-                </button>
-              </nav>
+              {user.canPush ? (
+                <nav className="studio-tabs" aria-label="主导航">
+                  <button
+                    type="button"
+                    className={`studio-tab ${!candidate && tab === 'docs' ? 'is-active' : ''}`}
+                    onClick={() => {
+                      setCandidate(null);
+                      setTab('docs');
+                    }}
+                  >
+                    <FileText size={15} aria-hidden="true" />
+                    文档
+                  </button>
+                  <button
+                    type="button"
+                    className={`studio-tab ${candidate || tab === 'inbox' ? 'is-active' : ''}`}
+                    onClick={() => {
+                      setCandidate(null);
+                      setTab('inbox');
+                    }}
+                  >
+                    <Inbox size={15} aria-hidden="true" />
+                    水流
+                  </button>
+                  <button
+                    type="button"
+                    className={`studio-tab ${!candidate && tab === 'deploys' ? 'is-active' : ''}`}
+                    onClick={() => {
+                      setCandidate(null);
+                      setTab('deploys');
+                    }}
+                  >
+                    <Activity size={15} aria-hidden="true" />
+                    发布
+                  </button>
+                </nav>
+              ) : (
+                <span className="muted" style={{fontSize: 13}}>
+                  未然账号投稿
+                </span>
+              )}
             </div>
 
             <div className="row" style={{gap: 6}}>
@@ -358,7 +409,7 @@ export function App() {
             <div className="ux-skeleton" style={{height: 18, width: '60%'}} />
             <div className="ux-skeleton" style={{height: 18, width: '42%'}} />
           </div>
-        ) : !user || !state ? (
+        ) : !user ? (
           <section className="studio-login-stage">
             <Globe size={28} strokeWidth={1.6} aria-hidden="true" />
             <h1 className="studio-login-title">Goodloop Studio</h1>
@@ -366,10 +417,18 @@ export function App() {
               id="studio-primary-cta"
               type="button"
               className="btn btn-primary ux-btn-squish"
-              onClick={() => void handleLogin()}
+              onClick={handleCuspnowLogin}
             >
               <LogIn size={15} aria-hidden="true" />
-              GitHub 登录
+              使用未然账号登录
+            </button>
+            <button
+              id="studio-github-cta"
+              type="button"
+              className="btn ux-btn-squish"
+              onClick={() => void handleLogin()}
+            >
+              GitHub 登录（协作者）
             </button>
             {candidate ? (
               <p className="muted" style={{margin: 0, fontSize: 13}}>
@@ -377,6 +436,29 @@ export function App() {
               </p>
             ) : null}
           </section>
+        ) : !user.canPush ? (
+          <Suspense
+            fallback={
+              <div className="studio-canvas stack" aria-busy="true">
+                <div className="ux-skeleton" style={{height: 28, width: 180}} />
+              </div>
+            }
+          >
+            <ContributorView
+              user={user}
+              handoff={candidate}
+              onClearHandoff={() => {
+                savePendingHandoff(null);
+                setCandidate(null);
+              }}
+              onSynced={notifySynced}
+              onStatus={setStatus}
+            />
+          </Suspense>
+        ) : !state ? (
+          <div className="stack" aria-busy="true">
+            <div className="ux-skeleton" style={{height: 28, width: 180}} />
+          </div>
         ) : (
           <Suspense
             fallback={

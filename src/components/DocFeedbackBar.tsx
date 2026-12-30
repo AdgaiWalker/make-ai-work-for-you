@@ -124,6 +124,15 @@ export default function DocFeedbackBar({docId, title}: {docId: string; title: st
           <MessageSquarePlus size={14} aria-hidden="true" />
           {translate({id: 'doc.feedback.request', message: '提新场景 / 共创'})}
         </a>
+        <a
+          className="doc-feedback__cta"
+          href={`https://club.goodloop.si/?related=${encodeURIComponent(`/start/${docId}`)}`}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <Users size={14} aria-hidden="true" />
+          {translate({id: 'doc.feedback.club', message: '查看社区实测反馈'})}
+        </a>
         <Link className="doc-feedback__cta" to="/about">
           <Users size={14} aria-hidden="true" />
           {translate({id: 'doc.feedback.community', message: '加入探索群'})}

@@ -15,7 +15,7 @@ import {
   Waves,
   X,
 } from 'lucide-react';
-import {studioApi, type StreamsScanResponse, type StudioRepoState} from '../api.ts';
+import {studioApi, type StreamsScanResponse, type StudioRepoState, type StudioSubmissionItem} from '../api.ts';
 
 export interface IngestCandidate {
   streamId: string;
@@ -46,7 +46,13 @@ export function StreamsInboxView({
 }) {
   const [scanning, setScanning] = useState(false);
   const [scanResult, setScanResult] = useState<StreamsScanResponse | null>(null);
-  const [subTab, setSubTab] = useState<'new' | 'updated' | 'withdrawn' | 'ignored'>('new');
+  const [subTab, setSubTab] = useState<'new' | 'updated' | 'withdrawn' | 'ignored' | 'submissions'>('new');
+  const [accountSubmissions, setAccountSubmissions] = useState<StudioSubmissionItem[]>([]);
+  const [rejectingId, setRejectingId] = useState<string | null>(null);
+  const [rejectReason, setRejectReason] = useState('');
+  const [acceptingId, setAcceptingId] = useState<string | null>(null);
+  const [acceptGroupId, setAcceptGroupId] = useState('prompt-guide');
+  const [acceptDocId, setAcceptDocId] = useState('');
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [streamsOpen, setStreamsOpen] = useState(false);
@@ -96,9 +102,19 @@ export function StreamsInboxView({
     [onStatus],
   );
 
+  const loadAccountSubmissions = useCallback(async () => {
+    try {
+      const res = await studioApi.listAdminSubmissions();
+      setAccountSubmissions(res.submissions);
+    } catch {
+      setAccountSubmissions([]);
+    }
+  }, []);
+
   useEffect(() => {
     void handleScan(true);
-  }, [handleScan]);
+    void loadAccountSubmissions();
+  }, [handleScan, loadAccountSubmissions]);
 
   const shouldGuardImeEnter = (e: React.KeyboardEvent): boolean => {
     if (e.key !== 'Enter') return false;
@@ -383,6 +399,16 @@ export function StreamsInboxView({
               <span className="ux-tabular">{filteredIgnored.length}</span>
             </button>
           ) : null}
+          <button
+            type="button"
+            role="tab"
+            aria-selected={subTab === 'submissions'}
+            className={`studio-tab ${subTab === 'submissions' ? 'is-active' : ''}`}
+            onClick={() => setSubTab('submissions')}
+          >
+            账号投稿
+            <span className="ux-tabular">{accountSubmissions.filter(s => s.status === 'pending').length}</span>
+          </button>
         </div>
 
         <div className="row" style={{gap: 4}}>
@@ -687,6 +713,124 @@ export function StreamsInboxView({
           {[0, 1, 2, 3].map(i => (
             <div key={i} className="ux-skeleton" style={{height: 52, width: '100%'}} />
           ))}
+        </div>
+      ) : subTab === 'submissions' ? (
+        <div className="list-clean">
+          {accountSubmissions.length === 0 ? (
+            <p className="muted" style={{padding: '24px 8px'}}>
+              暂无未然账号投稿
+            </p>
+          ) : (
+            accountSubmissions.map(sub => (
+              <div key={sub.id} className="list-row" style={{flexDirection: 'column', alignItems: 'stretch', gap: 8}}>
+                <div className="row" style={{justifyContent: 'space-between', width: '100%'}}>
+                  <div className="list-row-main">
+                    <span className="list-row-title">{sub.title}</span>
+                    <span className="list-row-meta">
+                      @{sub.submitterHandle} · 状态：{sub.status} · {sub.createdAt.slice(0, 16).replace('T', ' ')}
+                    </span>
+                  </div>
+                  {sub.status === 'pending' ? (
+                    <div className="row" style={{gap: 6}}>
+                      <button
+                        type="button"
+                        className="btn btn-primary"
+                        onClick={() => {
+                          setAcceptingId(sub.id);
+                          setAcceptDocId(`start/${sub.sourceSlug}`);
+                          setAcceptGroupId(sub.targetGroupId || 'prompt-guide');
+                          setRejectingId(null);
+                        }}
+                      >
+                        采纳并写入仓库
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn-danger"
+                        onClick={() => {
+                          setRejectingId(sub.id);
+                          setAcceptingId(null);
+                        }}
+                      >
+                        退回
+                      </button>
+                    </div>
+                  ) : null}
+                </div>
+
+                {acceptingId === sub.id ? (
+                  <div className="row" style={{gap: 8, flexWrap: 'wrap'}}>
+                    <input
+                      className="input mono"
+                      style={{maxWidth: 220}}
+                      placeholder="文档 ID，如 start/my-tip"
+                      value={acceptDocId}
+                      onChange={e => setAcceptDocId(e.target.value)}
+                    />
+                    <input
+                      className="input mono"
+                      style={{maxWidth: 160}}
+                      placeholder="分组 ID"
+                      value={acceptGroupId}
+                      onChange={e => setAcceptGroupId(e.target.value)}
+                    />
+                    <button
+                      type="button"
+                      className="btn btn-primary"
+                      onClick={async () => {
+                        try {
+                          await studioApi.acceptSubmission(sub.id, {docId: acceptDocId.trim(), groupId: acceptGroupId.trim()});
+                          setAcceptingId(null);
+                          await loadAccountSubmissions();
+                          await onReload();
+                          onStatus({tone: 'ok', text: `已采纳「${sub.title}」并写入仓库`});
+                        } catch (err) {
+                          onStatus({tone: 'err', text: err instanceof Error ? err.message : '采纳失败'});
+                        }
+                      }}
+                    >
+                      确认写入
+                    </button>
+                    <button type="button" className="btn" onClick={() => setAcceptingId(null)}>
+                      取消
+                    </button>
+                  </div>
+                ) : null}
+
+                {rejectingId === sub.id ? (
+                  <div className="row" style={{gap: 8, flexWrap: 'wrap'}}>
+                    <input
+                      className="input"
+                      style={{flex: 1, minWidth: 220}}
+                      placeholder="填写退回原因（4–200 字）"
+                      value={rejectReason}
+                      onChange={e => setRejectReason(e.target.value)}
+                    />
+                    <button
+                      type="button"
+                      className="btn btn-danger"
+                      onClick={async () => {
+                        try {
+                          await studioApi.rejectSubmission(sub.id, rejectReason.trim());
+                          setRejectingId(null);
+                          setRejectReason('');
+                          await loadAccountSubmissions();
+                          onStatus({tone: 'ok', text: '已退回投稿并附原因说明'});
+                        } catch (err) {
+                          onStatus({tone: 'err', text: err instanceof Error ? err.message : '退回失败'});
+                        }
+                      }}
+                    >
+                      确认退回
+                    </button>
+                    <button type="button" className="btn" onClick={() => setRejectingId(null)}>
+                      取消
+                    </button>
+                  </div>
+                ) : null}
+              </div>
+            ))
+          )}
         </div>
       ) : scanResult ? (
         <div className="list-clean">

@@ -56,10 +56,35 @@ export interface StudioUser {
   avatarUrl: string;
   canPush: boolean;
   isOwner?: boolean;
+  authProvider?: 'github' | 'cuspnow';
+  cuspnowUserId?: string;
+  handle?: string;
+  streamOrigin?: string | null;
+  trustLevel?: number;
   accessMode?: StudioAccessMode;
   accessUpdatedAt?: string | null;
   repo: string;
   branch: string;
+}
+
+export interface StudioSubmissionItem {
+  id: string;
+  submitterUserId: string;
+  submitterHandle: string;
+  streamOrigin: string | null;
+  sourceSlug: string;
+  title: string;
+  targetGroupId: string | null;
+  portableMarkdown: string;
+  contentSha256: string;
+  sourcePublic: boolean;
+  lang: string;
+  status: 'pending' | 'accepted' | 'rejected' | 'withdrawn';
+  reviewNote: string | null;
+  mergedDocId: string | null;
+  mergedPrUrl: string | null;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface StudioTreeNode {
@@ -225,6 +250,35 @@ export const studioApi = {
     }),
   getTelemetrySummary: (days = 14) =>
     apiFetch<TelemetrySummary>(`/api/telemetry/summary?days=${encodeURIComponent(String(days))}`),
+  createSubmission: (payload: {
+    title: string;
+    portableMarkdown: string;
+    targetGroupId?: string | null;
+    sourcePublic: boolean;
+    sourceSlug?: string;
+    streamOrigin?: string | null;
+  }) =>
+    apiFetch<StudioSubmissionItem>('/api/submissions', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  listMySubmissions: () => apiFetch<{submissions: StudioSubmissionItem[]}>('/api/submissions/mine'),
+  withdrawSubmission: (id: string) =>
+    apiFetch<{id: string; status: 'withdrawn'}>(`/api/submissions/${encodeURIComponent(id)}/withdraw`, {
+      method: 'POST',
+      body: JSON.stringify({confirm: true}),
+    }),
+  listAdminSubmissions: () => apiFetch<{submissions: StudioSubmissionItem[]}>('/api/admin/submissions'),
+  rejectSubmission: (id: string, reason: string) =>
+    apiFetch<{id: string; status: 'rejected'; reviewNote: string}>(`/api/admin/submissions/${encodeURIComponent(id)}/reject`, {
+      method: 'POST',
+      body: JSON.stringify({confirm: true, reason}),
+    }),
+  acceptSubmission: (id: string, payload: {docId: string; groupId: string}) =>
+    apiFetch<{id: string; status: 'accepted'; mergedDocId: string}>(`/api/admin/submissions/${encodeURIComponent(id)}/accept`, {
+      method: 'POST',
+      body: JSON.stringify({confirm: true, ...payload}),
+    }),
 };
 
 const localUploadedImagePreview = new Map<string, string>();

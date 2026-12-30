@@ -9,11 +9,20 @@ export interface StudioSessionPayload {
   avatarUrl: string;
   accessToken: string;
   canPush: boolean;
+  authProvider?: 'github' | 'cuspnow';
+  cuspnowUserId?: string;
+  handle?: string;
+  streamOrigin?: string | null;
+  trustLevel?: number;
+  actorType?: 'human' | 'bot';
+  botId?: string;
   exp: number; // epoch seconds
 }
 
 const SESSION_PREFIX = 'v1';
 const DEFAULT_TTL_SECONDS = 8 * 60 * 60;
+/** Align CuspNow Studio session TTL with id.cuspnow.com 15-minute access token window. */
+export const CUSPNOW_SESSION_TTL_SECONDS = 15 * 60;
 
 function toBase64Url(bytes: Uint8Array): string {
   let bin = '';
@@ -81,6 +90,15 @@ export async function unsealSession(
       avatarUrl: typeof parsed.avatarUrl === 'string' ? parsed.avatarUrl : '',
       accessToken: parsed.accessToken,
       canPush: parsed.canPush,
+      ...(parsed.authProvider === 'github' || parsed.authProvider === 'cuspnow'
+        ? {authProvider: parsed.authProvider}
+        : {}),
+      ...(typeof parsed.cuspnowUserId === 'string' ? {cuspnowUserId: parsed.cuspnowUserId} : {}),
+      ...(typeof parsed.handle === 'string' ? {handle: parsed.handle} : {}),
+      ...(parsed.streamOrigin !== undefined ? {streamOrigin: parsed.streamOrigin} : {}),
+      ...(typeof parsed.trustLevel === 'number' ? {trustLevel: parsed.trustLevel} : {}),
+      ...(parsed.actorType === 'human' || parsed.actorType === 'bot' ? {actorType: parsed.actorType} : {}),
+      ...(typeof parsed.botId === 'string' ? {botId: parsed.botId} : {}),
       exp: parsed.exp,
     };
   } catch {
