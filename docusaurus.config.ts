@@ -9,11 +9,17 @@ import {buildNavbarFromTree, goodloopTree} from './src/goodloop-tree.ts';
 
 const baseUrl = '/';
 const navbar = buildNavbarFromTree(goodloopTree);
+const clubNavItem = {label: '社区', to: '/club', position: 'right'} as const;
 const localeDropdown = {type: 'localeDropdown', position: 'right'} as const;
-const githubIndex = navbar.items.findIndex(item => 'className' in item && item.className === 'header-github-link');
+const authControl = {type: 'custom-cuspnowAuth', position: 'right'} as const;
+const aboutIndex = navbar.items.findIndex(item => 'to' in item && item.to === '/about');
+const withClub = aboutIndex >= 0
+  ? [...navbar.items.slice(0, aboutIndex), clubNavItem, ...navbar.items.slice(aboutIndex)]
+  : [...navbar.items, clubNavItem];
+const githubIndex = withClub.findIndex(item => 'className' in item && item.className === 'header-github-link');
 const navbarItems = githubIndex >= 0
-  ? [...navbar.items.slice(0, githubIndex), localeDropdown, ...navbar.items.slice(githubIndex)]
-  : [...navbar.items, localeDropdown];
+  ? [...withClub.slice(0, githubIndex), localeDropdown, ...withClub.slice(githubIndex), authControl]
+  : [...withClub, localeDropdown, authControl];
 firstLesson();
 const logo = 'img/goodloop.svg';
 

@@ -18,7 +18,7 @@ const [{locales, localeConfigs}, originalCode] = await Promise.all([
 ]);
 assert(locales.length, '构建缺少语言配置');
 const publicRoutes = [
-  '', 'about', 'start/handbook', 'start/why-goodloop',
+  '', 'about', 'club', 'start/handbook', 'start/why-goodloop',
   'start/information', 'start/tools', 'start/log',
 ];
 const hrefs = html => [...html.matchAll(/\bhref="([^"]+)"/g)].map(([, link]) => link.replaceAll('&amp;', '&'));
@@ -42,7 +42,7 @@ async function verifyLocale(locale) {
   const {entries, cases, caseHref, promptHref, baseUrl, trailingSlash, documentPermalinks} = knowledge;
   const outputDir = join('build', baseUrl);
   const expectedPages = Object.values(documentPermalinks);
-  const aboutPage = baseUrl + 'about', personalCode = baseUrl + 'img/diybot-wechat.png', siteIndex = `${baseUrl}llms.txt`;
+  const aboutPage = baseUrl + 'about', clubPage = baseUrl + 'club', personalCode = baseUrl + 'img/diybot-wechat.png', siteIndex = `${baseUrl}llms.txt`;
   assert(expectedPages.length > 0, '手册目录为空');
   assert.match(knowledge.checklistVersion, /^[0-9a-f]{16}$/);
   assert.equal(baseUrl, localeConfigs[locale].baseUrl);
@@ -60,7 +60,7 @@ async function verifyLocale(locale) {
     ...search.filter(r => !r.file).map(r => r.href),
   ];
   const documents = [...new Set(targets.map(h => new URL(h, base).pathname))];
-  assert.deepEqual(new Set(documents), new Set([baseUrl, aboutPage, ...expectedPages]), '站点页面与目录不匹配');
+  assert.deepEqual(new Set(documents), new Set([baseUrl, aboutPage, clubPage, ...expectedPages]), '站点页面与目录不匹配');
 
   const update = JSON.parse(await readFile(join(outputDir, 'knowledge/updates.json'), 'utf8'));
   assert.deepEqual(update, publicUpdate(knowledge), '更新清单和已验证证据必须逐项一致');
@@ -116,6 +116,8 @@ async function verifyLocale(locale) {
       } else if (path === baseUrl) {
         assert.equal((html.match(/id="explore"/g) ?? []).length, 1, `${locale} 探索路牌应恰好一块`);
         assert(html.includes(`href="${documentPermalinks['handbook']}"`), '缺少手册说明链接');
+      } else if (path === clubPage) {
+        assert(html.includes('id="goodloop-club"'), `${path} 缺少社区主容器`);
       } else assert.equal((html.match(/<button[^>]*class="copyPage_/g) ?? []).length, 1, `${path} 缺少整页复制`);
       const switches = new Map([...html.matchAll(/<a href="([^"]+)"[^>]* lang="([^"]+)"/g)].map(([, h, l]) => [l, h]));
       for (const target of locales)

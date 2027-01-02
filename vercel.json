@@ -10,6 +10,9 @@
     { "source": "/words", "destination": "https://usd.goodloop.si/", "permanent": true },
     { "source": "/words/:path*", "destination": "https://usd.goodloop.si/:path*", "permanent": true }
   ],
+  "rewrites": [
+    { "source": "/api/club/:path*", "destination": "https://club.goodloop.si/api/:path*" }
+  ],
   "headers": [
     {
       "source": "/(.*)",

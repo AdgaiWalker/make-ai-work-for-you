@@ -37,5 +37,8 @@
   },
   "item.label.关于": {
     "message": "About"
+  },
+  "item.label.社区": {
+    "message": "Community"
   }
 }

@@ -147,6 +147,76 @@ body:has(dialog[open]) {overflow: hidden;}
 .navbar-sidebar .menu__link, .theme-doc-toc-mobile button {min-height: 44px;}
 .navbar-sidebar .menu__link {align-items: center;}
 
+.gl-auth-nav {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  padding: 0;
+}
+.gl-auth-btn {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.25rem;
+  padding: 0.25rem 0.6rem;
+  border: 0;
+  border-radius: 0.45rem;
+  background: transparent;
+  color: var(--gl-muted);
+  font-size: 0.875rem;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 140ms ease, background-color 140ms ease;
+}
+.gl-auth-btn:hover {color: var(--ifm-color-primary);}
+.gl-auth-btn--signed {color: var(--ifm-color-content); font-weight: 600;}
+.gl-auth-popover {
+  position: absolute;
+  top: calc(100% + 0.35rem);
+  right: 0;
+  z-index: 40;
+  min-inline-size: 9.5rem;
+  padding: 0.35rem;
+  border: var(--gl-line);
+  border-radius: 0.7rem;
+  background: var(--ifm-background-surface-color);
+  box-shadow: var(--gl-float);
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+.gl-auth-item {
+  display: block;
+  width: 100%;
+  padding: 0.48rem 0.72rem;
+  border: 0;
+  border-radius: 0.45rem;
+  background: transparent;
+  color: var(--ifm-color-content);
+  font-size: 0.85rem;
+  text-align: left;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.gl-auth-item:hover:not(:disabled) {
+  background: var(--gl-surface);
+  color: var(--ifm-color-primary);
+  text-decoration: none;
+}
+.gl-auth-item:disabled {opacity: 0.55; cursor: not-allowed;}
+.gl-auth-mobile-btn {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+.gl-auth-mobile-handle {
+  font-weight: 600;
+  color: var(--ifm-heading-color);
+}
+
 /* Articles */
 .footer {
   --ifm-footer-background-color: var(--ifm-background-color);
@@ -381,6 +451,10 @@ html.docs-doc-page {scrollbar-gutter: stable;}
     order: 4;
     padding-inline: 0;
     margin-inline-end: -0.35rem;
+  }
+  .navbar__items--right > .gl-auth-nav {
+    order: 5;
+    margin-inline-start: 0.35rem;
   }
   html.docs-doc-page {
     --doc-sidebar-width: 15rem;

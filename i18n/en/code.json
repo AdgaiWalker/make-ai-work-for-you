@@ -718,5 +718,35 @@
   },
   "doc.feedback.community": {
     "message": "Join community"
+  },
+  "doc.feedback.club": {
+    "message": "Community notes"
+  },
+  "navbar.auth.signIn": {
+    "message": "Sign in"
+  },
+  "navbar.auth.account": {
+    "message": "Account settings"
+  },
+  "navbar.auth.export": {
+    "message": "Export my posts"
+  },
+  "navbar.auth.exporting": {
+    "message": "Exporting…"
+  },
+  "navbar.auth.signOut": {
+    "message": "Sign out"
+  },
+  "navbar.auth.menuAria": {
+    "message": "Account menu"
+  },
+  "club.page.title": {
+    "message": "Community"
+  },
+  "club.page.description": {
+    "message": "Real questions, handbook test notes, and ideas worth building together on Goodloop."
+  },
+  "club.page.subtitle": {
+    "message": "Real questions, handbook test notes, and ideas worth building together."
   }
 }
