@@ -5,17 +5,18 @@
    ========================================================================== */
 
 :root {
-  /* Surface & Typography Palette (Light) */
-  --bg: #ffffff;
-  --surface-hover: #f5f6f8;
-  --surface-active: #eef2ff;
-  --ink: #14171f;
-  --muted: #667085;
-  --accent: #1d4ed8;
+  /* Surface & Typography Palette (Light — aligned with warm paper ecosystem) */
+  --bg: #f7f5ef;
+  --surface-hover: #efece3;
+  --surface-active: #e7e2d5;
+  --ink: #17160f;
+  --muted: #6a675c;
+  --accent: #b32b19;
   --accent-ink: #ffffff;
-  --green: #15803d;
-  --amber: #b45309;
-  --red: #b91c1c;
+  --green: #2e5a36;
+  --amber: #9a5b13;
+  --red: #b32b19;
+  --serif: "Iowan Old Style", Charter, Georgia, "Noto Serif SC", "Source Han Serif SC", "Songti SC", STSong, serif;
   --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
   /* Five-tier physical duration scale */
@@ -35,10 +36,10 @@
 
   /* Retina hairline & concentric radius */
   --ux-ring-hairline: 1px;
-  --ux-radius-inner: 8px;
+  --ux-radius-inner: 6px;
   --ux-radius-gap: 4px;
   --ux-radius-outer: calc(var(--ux-radius-inner) + var(--ux-radius-gap));
-  --ux-border-subtle: rgba(15, 23, 42, 0.10);
+  --ux-border-subtle: rgba(23, 22, 15, 0.14);
 
   /* Scroll-fade & skeleton ground truth */
   --ux-scroll-fade-size: 24px;
@@ -49,8 +50,8 @@
   --ux-scroll-fade-y-active: 0;
   --ux-scroll-fade-top: 0px;
   --ux-scroll-fade-bottom: 0px;
-  --ux-skeleton-base: rgba(15, 23, 42, 0.055);
-  --ux-skeleton-sheen: rgba(15, 23, 42, 0.055);
+  --ux-skeleton-base: rgba(23, 22, 15, 0.06);
+  --ux-skeleton-sheen: rgba(23, 22, 15, 0.06);
 }
 
 @media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 2dppx), (resolution >= 2x) {
@@ -65,19 +66,19 @@
 }
 
 :root[data-theme='dark'] {
-  --bg: #0f131a;
-  --surface-hover: #171e2b;
-  --surface-active: #1a2744;
-  --ink: #edf1f7;
-  --muted: #93a0b4;
-  --accent: #6b93ff;
-  --accent-ink: #0b1020;
-  --green: #38b87c;
+  --bg: #12110e;
+  --surface-hover: #1b1a16;
+  --surface-active: #25231d;
+  --ink: #ece8dd;
+  --muted: #9a968a;
+  --accent: #ff7a5c;
+  --accent-ink: #12110e;
+  --green: #8fd19e;
   --amber: #e2a23b;
-  --red: #f87171;
-  --ux-border-subtle: rgba(255, 255, 255, 0.11);
-  --ux-skeleton-base: rgba(255, 255, 255, 0.075);
-  --ux-skeleton-sheen: rgba(255, 255, 255, 0.075);
+  --red: #ff7a5c;
+  --ux-border-subtle: rgba(236, 232, 221, 0.14);
+  --ux-skeleton-base: rgba(236, 232, 221, 0.075);
+  --ux-skeleton-sheen: rgba(236, 232, 221, 0.075);
 }
 
 * {
@@ -228,10 +229,22 @@ body {
 
 .studio-login-title {
   margin: 0;
-  font-size: 22px;
+  font-family: var(--serif);
+  font-size: 26px;
   font-weight: 600;
-  letter-spacing: -0.02em;
+  letter-spacing: 0.01em;
   color: var(--ink);
+}
+
+#studio-github-cta {
+  border: var(--ux-ring-hairline) solid var(--ux-border-subtle);
+  padding: 7px 14px;
+  color: var(--muted);
+}
+
+#studio-github-cta:hover:not(:disabled) {
+  color: var(--ink);
+  border-color: var(--ink);
 }
 
 /* ==========================================================================
