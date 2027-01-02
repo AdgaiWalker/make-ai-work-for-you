@@ -718,7 +718,7 @@ export function StreamsInboxView({
         <div className="list-clean">
           {accountSubmissions.length === 0 ? (
             <p className="muted" style={{padding: '24px 8px'}}>
-              暂无未然账号投稿
+              暂无未然界域投稿
             </p>
           ) : (
             accountSubmissions.map(sub => (

@@ -313,7 +313,7 @@ export function createStudioApp(options?: CreateStudioAppOptions) {
   > => {
     const env = resolveEnv(c.env, options?.envOverride);
     const token = getBearerToken(c.req.header('Authorization'));
-    if (!token) return {ok: false, status: 401, code: 'unauthorized', message: '请先使用未然账号登录'};
+    if (!token) return {ok: false, status: 401, code: 'unauthorized', message: '请先使用未然界域登录'};
 
     if (env.SESSION_SECRET) {
       const session = await unsealSession(token, env.SESSION_SECRET);
@@ -358,7 +358,7 @@ export function createStudioApp(options?: CreateStudioAppOptions) {
           botId: claims.bot_id,
         };
       } catch {
-        return {ok: false, status: 401, code: 'invalid-token', message: '未然账号令牌无效或已过期'};
+        return {ok: false, status: 401, code: 'invalid-token', message: '未然界域令牌无效或已过期'};
       }
     }
 
@@ -550,12 +550,12 @@ export function createStudioApp(options?: CreateStudioAppOptions) {
     const code = c.req.query('code') ?? '';
     const state = c.req.query('state') ?? '';
     if (!code || !state || !issuer || !env.SESSION_SECRET) {
-      return c.json({code: 'invalid-oauth-callback', message: '未然账号回调参数缺失'}, 400);
+      return c.json({code: 'invalid-oauth-callback', message: '未然界域回调参数缺失'}, 400);
     }
     const store = getSubmissionsStore(env);
     const stateRec = await store.consumeOAuthState(await sha256Hex(state));
     if (!stateRec) {
-      return c.json({code: 'invalid-oauth-state', message: '未然账号登录状态无效或已过期'}, 400);
+      return c.json({code: 'invalid-oauth-state', message: '未然界域登录状态无效或已过期'}, 400);
     }
 
     const redirectUri = `${env.STUDIO_ORIGIN}/api/auth/cuspnow/callback`;
@@ -571,11 +571,11 @@ export function createStudioApp(options?: CreateStudioAppOptions) {
       }),
     });
     if (!tokenRes.ok) {
-      return c.json({code: 'oauth-exchange-failed', message: '无法从未然账号换取令牌'}, 401);
+      return c.json({code: 'oauth-exchange-failed', message: '无法从未然界域换取令牌'}, 401);
     }
     const tokenJson = (await tokenRes.json()) as {access_token?: string};
     if (!tokenJson.access_token) {
-      return c.json({code: 'oauth-exchange-failed', message: '未然账号返回结果缺少 access_token'}, 401);
+      return c.json({code: 'oauth-exchange-failed', message: '未然界域返回结果缺少 access_token'}, 401);
     }
     const claims = await verifyCuspnowJwt(tokenJson.access_token, issuer, clientId, fetcher);
 
@@ -1304,7 +1304,7 @@ export function createStudioApp(options?: CreateStudioAppOptions) {
         {path: `docs/${docId}.md`, content: frontmatterLines.join('\n')},
         {path: 'content/goodloop-tree.json', content: `${JSON.stringify(nextTree, null, 2)}\n`},
       ],
-      message: `studio: 采纳未然账号投稿 @${sub.submitterHandle} (${docId})`,
+      message: `studio: 采纳未然界域投稿 @${sub.submitterHandle} (${docId})`,
     });
 
     await store.acceptSubmission(sub.id, docId, res.prUrl ?? null);

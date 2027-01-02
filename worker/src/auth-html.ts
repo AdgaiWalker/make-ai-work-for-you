@@ -19,12 +19,12 @@ export interface WorkerEnv {
   AUTH_HANDSHAKES?: AuthHandshakeStore;
   /** 可选独立遥测 KV，避免匿名统计打满登录握手命名空间 */
   TELEMETRY_KV?: AuthHandshakeStore;
-  /** 强一致性 D1 库：存普通未然账号投稿、单次原子握手与 Bot 审批防重放 */
+  /** 强一致性 D1 库：存普通未然界域投稿、单次原子握手与 Bot 审批防重放 */
   SUBMISSIONS_DB?: D1DatabaseLike;
-  /** 未然账号 OIDC Issuer，如 https://id.cuspnow.com */
+  /** 未然界域 OIDC Issuer，如 https://id.cuspnow.com */
   CUSPNOW_ISSUER?: string;
   CUSPNOW_CLIENT_ID?: string;
-  /** 可选受限单仓 GitHub Token，允许站长使用未然账号审稿写仓 */
+  /** 可选受限单仓 GitHub Token，允许站长使用未然界域审稿写仓 */
   GITHUB_WRITE_TOKEN?: string;
 }
 

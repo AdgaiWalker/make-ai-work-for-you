@@ -343,7 +343,7 @@ export function App() {
                 </nav>
               ) : (
                 <span className="muted" style={{fontSize: 13}}>
-                  未然账号投稿
+                  未然界域投稿
                 </span>
               )}
             </div>
@@ -420,7 +420,7 @@ export function App() {
               onClick={handleCuspnowLogin}
             >
               <LogIn size={15} aria-hidden="true" />
-              使用未然账号登录
+              使用未然界域登录
             </button>
             <button
               id="studio-github-cta"
